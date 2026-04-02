@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notung — Signal over noise.</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'EB Garamond', serif; background: #FFFFFF; color: #1C1C1E; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* HOME */
+.home-layout { display: flex; min-height: 100vh; }
+.banda { flex: 0 0 26%; background: #E8E4DC; padding: 64px 40px; }
+.banda-titolo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: #1C1C1E; border-bottom: 1px solid #1C1C1E;
+  padding-bottom: 14px; margin-bottom: 32px;
+}
+.banda ul { list-style: none; }
+.banda ul li { margin-bottom: 20px; }
+.banda ul li a {
+  font-family: 'EB Garamond', serif; font-size: 19px;
+  color: #1C1C1E; text-decoration: none; cursor: pointer;
+}
+.banda ul li a:hover { border-bottom: 1px solid #1C1C1E; }
+.centro {
+  flex: 1; background: #FFFFFF;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 60px 40px;
+}
+.centro img { width: 320px; margin-bottom: 32px; }
+.logo-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 72px; font-weight: 600;
+  color: #1B2A4A; letter-spacing: 0.1em; margin-bottom: 32px;
+}
+.payoff { font-family: 'EB Garamond', serif; font-style: italic; font-size: 22px; color: #4A4A52; text-align: center; }
+
+/* PAGINE INTERNE */
+.pagina-interna { background: #F7F6F3; min-height: 100vh; padding: 56px 8%; }
+.nav-back {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em; color: #4A4A52;
+  text-decoration: none; cursor: pointer; display: inline-block; margin-bottom: 40px;
+}
+.nav-back:hover { color: #1C1C1E; }
+.pagina-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; color: #1C1C1E; margin-bottom: 12px;
+}
+.pagina-sottotitolo {
+  font-family: 'EB Garamond', serif; font-style: italic; font-size: 22px; color: #4A4A52; margin-bottom: 40px;
+}
+.pagina-divider { border: none; border-top: 1px solid #E8E4DC; margin-bottom: 48px; }
+.pagina-content { display: flex; gap: 64px; align-items: flex-start; }
+.pagina-testo { flex: 3; }
+.pagina-testo p { font-size: 18px; line-height: 1.75; margin-bottom: 24px; }
+.pagina-sidebar { flex: 1.6; }
+
+/* Titoli sezione */
+.sezione-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #1C1C1E;
+  border-bottom: 1px solid #E8E4DC; padding-bottom: 12px; margin-bottom: 28px; margin-top: 48px;
+}
+.sezione-titolo:first-child { margin-top: 0; }
+.sidebar-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: #4A4A52;
+  border-bottom: 1px solid #E8E4DC; padding-bottom: 12px; margin-bottom: 20px;
+}
+
+/* Cards */
+.card {
+  border: 1px solid #1B2A4A; padding: 20px 24px; margin-bottom: 12px;
+  background: #FFFFFF; transition: background 200ms; cursor: default;
+}
+.card:hover { background: #1B2A4A; }
+.card:hover .card-titolo, .card:hover .card-testo, .card:hover .card-link { color: #FFFFFF; }
+.card-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: #1B2A4A; margin-bottom: 8px;
+}
+.card-testo { font-size: 15px; line-height: 1.5; margin-bottom: 12px; color: #1C1C1E; }
+.card-link {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: #1B2A4A; text-decoration: none;
+}
+
+/* VP Grid */
+.vp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #E8E4DC; margin-bottom: 0; }
+.vp-card { background: #FFFFFF; padding: 24px; border-left: 3px solid #1B2A4A; }
+.vp-card-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: #1B2A4A; margin-bottom: 8px;
+}
+.vp-card-testo { font-size: 16px; line-height: 1.5; color: #1C1C1E; }
+
+/* Selling / Punti di forza */
+.sp-list { list-style: none; }
+.sp-item { padding: 14px 0; border-bottom: 1px solid #E8E4DC; display: flex; gap: 28px; align-items: flex-start; }
+.sp-label {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #1B2A4A; min-width: 180px; padding-top: 2px;
+}
+.sp-testo { font-size: 17px; line-height: 1.6; }
+
+/* Punti di forza blocchi */
+.forza-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 0; }
+.forza-card { background: #FFFFFF; padding: 28px; border-left: 3px solid #1B2A4A; }
+.forza-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #1B2A4A; margin-bottom: 12px;
+}
+.forza-testo { font-size: 16px; line-height: 1.65; color: #1C1C1E; }
+
+/* Deliverable */
+.deliverable-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.deliverable-col-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: #4A4A52;
+  border-bottom: 1px solid #E8E4DC; padding-bottom: 10px; margin-bottom: 16px;
+}
+.deliverable-list { list-style: none; }
+.deliverable-list li {
+  font-size: 16px; line-height: 1.5; padding: 10px 0;
+  border-bottom: 1px solid #F0EDE6;
+}
+.deliverable-list li strong {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; color: #1B2A4A; display: block; margin-bottom: 4px;
+}
+
+/* Timeline */
+.fase { display: flex; gap: 24px; padding: 24px 0; border-bottom: 1px solid #E8E4DC; align-items: flex-start; }
+.fase:last-child { border-bottom: none; }
+.fase-numero {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 56px; font-weight: 600;
+  color: #E8E4DC; line-height: 1; min-width: 48px;
+}
+.fase-titolo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; color: #1C1C1E; margin-bottom: 2px;
+}
+.fase-durata {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.1em; color: #4A4A52; margin-bottom: 8px;
+}
+.fase-testo { font-size: 16px; line-height: 1.65; }
+.fase-nota {
+  margin-top: 10px; padding: 10px 14px; background: #FFF8E7;
+  border-left: 3px solid #1B2A4A; font-size: 15px; line-height: 1.5;
+}
+
+/* Tabella */
+table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+th {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  background: #1B2A4A; color: #FFFFFF; padding: 14px 16px; text-align: left;
+}
+td { padding: 11px 16px; border-bottom: 1px solid #E8E4DC; font-size: 16px; }
+tr:hover td { background: #F0EDE6; }
+
+.nota-box {
+  background: #F7F6F3; border-left: 3px solid #1B2A4A;
+  padding: 14px 18px; font-size: 16px; line-height: 1.6; margin-bottom: 32px;
+}
+
+/* Accordion */
+.accordion-item { border-bottom: 1px solid #E8E4DC; }
+.accordion-header {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 18px 0; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.accordion-header:hover { color: #1B2A4A; }
+.accordion-arrow { font-size: 20px; transition: transform 200ms; }
+.accordion-body {
+  display: none; padding: 0 0 18px 20px; font-size: 17px; line-height: 1.75;
+  border-left: 2px solid #1B2A4A; margin-bottom: 8px;
+}
+.accordion-item.open .accordion-body { display: block; }
+.accordion-item.open .accordion-arrow { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="home-layout">
+    <div class="banda">
+      <p class="banda-titolo">La genesi e la struttura del progetto</p>
+      <ul>
+        <li><a onclick="showPage('genesi')">Da dove nasce l'idea</a></li>
+        <li><a onclick="showPage('mercato')">Quale opportunità ho visto nel mercato</a></li>
+        <li><a onclick="showPage('vp')">La value proposition</a></li>
+        <li><a onclick="showPage('forza')">I punti di forza</a></li>
+      </ul>
+    </div>
+    <div class="centro">
+      <img src="LOGO.png" alt="Notung" onerror="this.style.display='none';document.getElementById('lf').style.display='block'">
+      <div id="lf" style="display:none;" class="logo-text">NOTUNG</div>
+      <p class="payoff">Signal over noise.</p>
+    </div>
+    <div class="banda">
+      <p class="banda-titolo">Aspetti tecnici</p>
+      <ul>
+        <li><a onclick="showPage('come_funziona')">Come si costruisce una piattaforma</a></li>
+        <li><a onclick="showPage('dati_accesso')">Come la piattaforma accede ai dati</a></li>
+        <li><a onclick="showPage('architettura')">Aspetti di architettura</a></li>
+        <li><a onclick="showPage('dora')">DORA Q&A</a></li>
+        <li><a onclick="showPage('qa')">Q&A generali</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- GENESI -->
+<div id="genesi" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Da dove nasce l'idea</h1>
+    <p class="pagina-sottotitolo">«Ho compresso mesi di lavoro in settimane.»</p>
+    <hr class="pagina-divider">
+    <div class="pagina-content">
+      <div class="pagina-testo">
+        <p>Ho costruito da solo un framework quantitativo completo: universo dati, feature engineering, ricerca di pattern, backtest, validazione statistica. Un team tradizionale ci mette 3–6 mesi. Con Claude: una settimana.</p>
+        <p><strong>Robustezza statistica.</strong> Separazione in-sample/out-of-sample, anti-overfitting, test statistici, registry strutturato per tracciabilità, survivorship bias esplicitato. Il risultato è qualcosa che un gestore può portare in comitato investimenti con la sicurezza di una solida base statistico-quantitativa.</p>
+        <p><strong>Claude non è il prodotto. È il moltiplicatore.</strong> Io definisco il problema finanziario, la struttura metodologica, i criteri di validazione. Claude accelera l'implementazione. Il valore intellettuale è mio — difendibile, spiegabile, non replicabile da chiunque apra un account.</p>
+        <p><strong>«One-man-band» è un vantaggio.</strong> Per il cliente small/mid, un team grande significa costi fissi e riunioni. Io sono direttamente la persona che ha costruito il modello.</p>
+      </div>
+      <div class="pagina-sidebar">
+        <p class="sidebar-titolo">I POC costruiti</p>
+        <div class="card">
+          <p class="card-titolo">Framework quantitativo</p>
+          <p class="card-testo">Pattern discovery completo su equity. Backtest, validazione statistica, registry strutturato.</p>
+          <a class="card-link" href="https://abpqdjywy3gjcfatnwwfyp.streamlit.app/" target="_blank">→ Apri demo</a>
+        </div>
+        <div class="card">
+          <p class="card-titolo">Hormuz Monitor</p>
+          <p class="card-testo">Monitoraggio traffico navale nello Stretto di Hormuz come segnale geopolitico.</p>
+          <a class="card-link" href="https://hormuz-monitor-phccjg3pmb3s6mma64qfpv.streamlit.app/" target="_blank">→ Apri demo</a>
+        </div>
+        <div class="card">
+          <p class="card-titolo">Weather & Energy</p>
+          <p class="card-testo">Dati meteo incrociati con prezzi delle commodity per generazione di segnali.</p>
+          <a class="card-link" href="https://weather-energy-signal-tvtglnbgvruhsvebmle3rw.streamlit.app/" target="_blank">→ Apri demo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MERCATO -->
+<div id="mercato" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Quale opportunità ho visto nel mercato</h1>
+    <p class="pagina-sottotitolo">«Bisogni reali, soluzioni parziali.»</p>
+    <hr class="pagina-divider">
+    <div class="pagina-content">
+      <div class="pagina-testo">
+        <p><strong>Bisogni di efficientamento.</strong> SGR, SIM e family office faticano a generare insight rilevanti nel processo di investimento. Fonti, note, transcript, watchlist e report vivono in flussi separati. Il lavoro di ricerca resta manuale, poco standardizzato, difficile da rendere ripetibile nel tempo.</p>
+        <p><strong>Cosa offre il mercato.</strong> Bloomberg, Refinitiv, FactSet offrono dati standard a costi elevati (~$24.000/anno per postazione) con personalizzazione limitata. Player come Axyon, MDOTM, RavenPack vendono segnali già confezionati — black-box, non customizzabili. Soluzioni come Exabel presuppongono un team quant interno strutturato e budget significativi.</p>
+        <p><strong>Perché le soluzioni esistenti non bastano.</strong> Il 65% degli operatori italiani (survey Assogestioni 2025) cita la spiegabilità come ostacolo primario. La customizzazione richiede costi elevati e competenze interne. Il mercato vende output già pronti: resta scoperto lo spazio del segnale costruito insieme al cliente. Il lock-in è un tema sensibile, anche in ottica DORA.</p>
+        <p><strong>La finestra.</strong> Il mercato italiano conta 176 SGR, 60 SIM e 244 family office. Il 54% usa modelli misti. Le soluzioni standard non sono ancora pienamente adeguate. Il breakeven di Notung è 2 clienti.</p>
+      </div>
+      <div class="pagina-sidebar">
+        <p class="sidebar-titolo">Documenti di approfondimento</p>
+        <div class="card">
+          <p class="card-titolo">Ricerca — Mercato italiano</p>
+          <p class="card-testo">Insight e segnali quantitativi: analisi del mercato italiano.</p>
+          <a class="card-link" href="assets/Ricerca di mercato sul mercato italiano di insight e segnali quantitativi.pdf" download>↓ Scarica PDF</a>
+        </div>
+        <div class="card">
+          <p class="card-titolo">Ricerca — Provider USA ed Europa</p>
+          <p class="card-testo">Analisi comparativa dei provider dati in USA ed Europa.</p>
+          <a class="card-link" href="assets/Ricerca di mercato sui provider dati per USA ed Europa.pdf" download>↓ Scarica PDF</a>
+        </div>
+        <div class="card">
+          <p class="card-titolo">Ricerca — Data provider SGR e SIM</p>
+          <p class="card-testo">Analisi dei data provider per SGR e SIM italiane.</p>
+          <a class="card-link" href="assets/Ricerca di mercato Data provider SGR e SIM.pdf" download>↓ Scarica PDF</a>
+        </div>
+        <div class="card">
+          <p class="card-titolo">Ricerca — Acquistabilità boutique quant</p>
+          <p class="card-testo">Analisi sull'acquistabilità di una boutique di decision support quantitativo.</p>
+          <a class="card-link" href="assets/Ricerca di mercato sull'acquistabilità di una boutique di decision support quant.pdf" download>↓ Scarica PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VALUE PROPOSITION -->
+<div id="vp" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">La Value Proposition</h1>
+    <p class="pagina-sottotitolo">«Decision support quantitativo su misura a ogni problema del processo di investimento.»</p>
+    <hr class="pagina-divider">
+    <p style="font-size:18px;line-height:1.75;margin-bottom:40px;">Realizzato in rapidità, a costi contenuti, rilasciando soluzioni come asset proprietario del cliente. Progettazione di modelli statistico-finanziari su piattaforme custom, con l'obiettivo di rendere accessibili a operatori small e mid capability analitiche normalmente presidiate dai top player.</p>
+
+    <p class="sezione-titolo">Offerta commerciale</p>
+    <div class="vp-grid" style="margin-bottom:48px;">
+      <div class="vp-card">
+        <p class="vp-card-titolo">Custom Indices</p>
+        <p class="vp-card-testo">Co-creazione di indici proprietari. Asset e IP restano al cliente.</p>
+      </div>
+      <div class="vp-card">
+        <p class="vp-card-titolo">Custom Risk Models</p>
+        <p class="vp-card-testo">Customizzazione su engine/IP vendor + insight del cliente. Anche as-a-service.</p>
+      </div>
+      <div class="vp-card" style="grid-column: 1 / -1;">
+        <p class="vp-card-titolo">Piattaforme di analisi dati non strutturati</p>
+        <p class="vp-card-testo">Analisi di testi e immagini per generazione di segnali nel processo d'investimento.</p>
+      </div>
+    </div>
+
+    <p class="sezione-titolo">Selling point</p>
+    <ul class="sp-list" style="margin-bottom:48px;">
+      <li class="sp-item"><span class="sp-label">Asset proprietario</span><span class="sp-testo">La soluzione viene installata su Azure del cliente e si configura come asset proprietario. Nessun lock-in.</span></li>
+      <li class="sp-item"><span class="sp-label">Co-sviluppo</span><span class="sp-testo">Il processo di R&D combina la conoscenza del cliente su mercato, tesi e vincoli con la capacità quantitativa e di implementazione di Notung. Nessuna black-box.</span></li>
+      <li class="sp-item"><span class="sp-label">Output azionabile</span><span class="sp-testo">Gli output sono presentabili in comitato investimenti, con documentazione, metriche, test e monitoring pensati sulle precise esigenze del cliente.</span></li>
+      <li class="sp-item"><span class="sp-label">Adozione agevole</span><span class="sp-testo">Tempi di sviluppo e integrazione rapidi. Soluzione stand-alone, nessuna integrazione con sistemi proprietari richiesta.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Esempi di deliverable</p>
+    <div class="deliverable-grid">
+      <div>
+        <p class="deliverable-col-titolo">Gestione attiva — target d'elezione</p>
+        <ul class="deliverable-list">
+          <li><strong>Dashboard segnali quantitativi</strong>Lista operativa giornaliera di segnali su universo titoli definito insieme.</li>
+          <li><strong>Piattaforma alternative data</strong>Monitoraggio di dati alternativi (traffico navale, meteo) per generazione segnali.</li>
+          <li><strong>Dashboard coverage fondamentale</strong>Scheda strutturata per ogni titolo in portafoglio o watchlist.</li>
+          <li><strong>Estrazione insight da documenti</strong>Il cliente carica prospetti, relazioni, trascritti e riceve un'analisi strutturata con punti chiave e segnali di attenzione.</li>
+          <li><strong>Portfolio commentary automatico</strong>Bozza di lettera mensile agli investitori costruita automaticamente dalle performance del periodo.</li>
+          <li><strong>Screening ibrido fondamentale + tecnico</strong>Lista filtrata di titoli che soddisfano criteri fondamentali e tecnici simultaneamente.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="deliverable-col-titolo">Gestione passiva</p>
+        <ul class="deliverable-list">
+          <li><strong>Dashboard tracking error</strong>Monitor giornaliero su deviazione dal benchmark, titoli fuori peso, soglie di allerta.</li>
+          <li><strong>Report composizione automatico</strong>Rendiconto periodico automatico — composizione, performance, tracking error, costi.</li>
+          <li><strong>Alert corporate action</strong>Monitoraggio delle corporate action sui titoli dell'indice con alert automatici.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUNTI DI FORZA -->
+<div id="forza" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">I Punti di Forza</h1>
+    <p class="pagina-sottotitolo">«Perché Notung è strutturalmente diversa da ogni altro player.»</p>
+    <hr class="pagina-divider">
+
+    <div class="forza-grid" style="margin-bottom:24px;">
+      <div class="forza-card">
+        <p class="forza-titolo">Rapidità</p>
+        <p class="forza-testo">Una soluzione che gira su un browser, alimentata da API di mercato (Morningstar, Bloomberg, Refinitiv). Piattaforma stand-alone: nessuna integrazione necessaria con altri sistemi proprietari del cliente.</p>
+      </div>
+      <div class="forza-card">
+        <p class="forza-titolo">Sicurezza</p>
+        <p class="forza-testo">Ricerca quantitativa robusta: progettazione modelli con disciplina statistico-finanziaria. No lock-in: il rilascio come asset proprietario elimina la dipendenza dal vendor. La soluzione viene rilasciata con codice, logica e documentazione trasferiti in-house.</p>
+      </div>
+      <div class="forza-card">
+        <p class="forza-titolo">Asset Proprietario</p>
+        <p class="forza-testo">Rilascio in-house su cloud proprietario del cliente. Adozione compatibile con strutture small e mid. Integrazione dati flessibile: fonti open, vendor esistenti del cliente, alternative data. Per la ricerca Notung lavora su fonti istituzionali pubbliche — Fed, BCE, Eurostat, SEC — senza dipendere dall'infrastruttura del cliente.</p>
+      </div>
+      <div class="forza-card">
+        <p class="forza-titolo">Valore Tangibile</p>
+        <p class="forza-testo">Rilasciando la piattaforma al cliente, il valore acquistato è quello dell'acquisizione di una capability interna — non l'adozione di una piattaforma esterna. Supporto diretto alla decisione di investimento con evidenze quantitative difendibili.</p>
+      </div>
+      <div class="forza-card">
+        <p class="forza-titolo">Trasparenza</p>
+        <p class="forza-testo">Explainability e tracciabilità: i modelli vengono progettati per produrre output leggibili, documentabili e difendibili nel processo di investimento. Il cliente capisce cosa compra perché ha partecipato alla costruzione.</p>
+      </div>
+      <div class="forza-card">
+        <p class="forza-titolo">Personalizzazione</p>
+        <p class="forza-testo">Progettazione su misura del segnale sul processo e contesto del cliente. Integrazione fonti dati custom: possibilità di gestire Excel, PDF, Word o altri documenti prodotti dal personale del cliente.</p>
+      </div>
+    </div>
+    <div class="forza-card" style="border-left:3px solid #1B2A4A; margin-bottom:0;">
+      <p class="forza-titolo">Compliance DORA</p>
+      <p class="forza-testo">L'impostazione di delivery di Notung riduce in modo sostanziale il profilo di rischio DORA tipico delle piattaforme esterne, perché la soluzione viene trasferita in-house al cliente. Restano da valutare, caso per caso, solo gli eventuali servizi ICT continuativi o le dipendenze terze incorporate nell'architettura.</p>
+    </div>
+
+    <p class="sezione-titolo">Documenti di approfondimento</p>
+    <div class="card" style="max-width:400px;">
+      <p class="card-titolo">Ricerca — Acquistabilità boutique quant</p>
+      <p class="card-testo">Analisi sull'acquistabilità di una boutique di decision support quantitativo.</p>
+      <a class="card-link" href="assets/Ricerca di mercato sull'acquistabilità di una boutique di decision support quant.pdf" download>↓ Scarica PDF</a>
+    </div>
+  </div>
+</div>
+
+<!-- COME FUNZIONA -->
+<div id="come_funziona" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Come si costruisce una piattaforma</h1>
+    <p class="pagina-sottotitolo">«Dalla domanda di investimento al sistema live.»</p>
+    <hr class="pagina-divider">
+    <div class="pagina-content">
+      <div class="pagina-testo">
+        <div class="fase">
+          <div class="fase-numero">1</div>
+          <div>
+            <p class="fase-titolo">Disegno del progetto</p>
+            <p class="fase-durata">1–2 settimane</p>
+            <p class="fase-testo">Si trasforma la domanda di investimento in un'ipotesi testabile con dataset, metriche di successo e criteri di validazione concordati per iscritto.</p>
+          </div>
+        </div>
+        <div class="fase">
+          <div class="fase-numero">2</div>
+          <div>
+            <p class="fase-titolo">Ricerca e prototipo</p>
+            <p class="fase-durata">3–5 settimane</p>
+            <p class="fase-testo">Sviluppo del modello in locale, backtest rigoroso con test statistici, analisi di robustezza. Il decision memo è il gate: se il segnale non regge, la Fase 3 non parte.</p>
+            <div class="fase-nota">⚠ Il cliente non paga la Fase 3 se la Fase 2 non porta risultati — va dichiarato esplicitamente nel contratto.</div>
+          </div>
+        </div>
+        <div class="fase">
+          <div class="fase-numero">3</div>
+          <div>
+            <p class="fase-titolo">Deployment</p>
+            <p class="fase-durata">4–6 settimane</p>
+            <p class="fase-testo">Il prototipo diventa un sistema live su Azure del cliente: motore automatico, magazzino dati, dashboard web. Il codice è proprietà del cliente dalla prima riga.</p>
+          </div>
+        </div>
+        <div class="fase">
+          <div class="fase-numero">4</div>
+          <div>
+            <p class="fase-titolo">Integrazione API</p>
+            <p class="fase-durata">1–3 settimane</p>
+            <p class="fase-testo">Connessione ai vendor dati del cliente (Bloomberg, Refinitiv, FactSet). Bloomberg richiede assessment infrastrutturale separato.</p>
+          </div>
+        </div>
+        <div class="fase">
+          <div class="fase-numero">5</div>
+          <div>
+            <p class="fase-titolo">Monitoring & Evolution</p>
+            <p class="fase-durata">Continuativo</p>
+            <p class="fase-testo">Il segnale viene monitorato nel tempo per drift. Nuove release gestite con processo formale.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pagina-sidebar">
+        <p class="sidebar-titolo">Documenti di approfondimento</p>
+        <div class="card">
+          <p class="card-titolo">Manuale Operativo</p>
+          <p class="card-testo">Pipeline di progetto completa in 5 fasi, checklist operative, gestione del cliente.</p>
+          <a class="card-link" href="assets/Notung Manuale Operativo.docx" download>↓ Scarica DOCX</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATI ACCESSO -->
+<div id="dati_accesso" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Come la piattaforma accede ai dati</h1>
+    <p class="pagina-sottotitolo">«Il dato vive nel perimetro licenze del cliente.»</p>
+    <hr class="pagina-divider">
+    <p style="font-size:18px;line-height:1.75;margin-bottom:40px;">Notung non rivende dati grezzi. Consegna software, connettori e segnali derivati. Il dato vive nel perimetro licenze del cliente. Modello operativo: BYOD (Bring Your Own Data). Il cliente porta le licenze, Notung porta la logica.</p>
+
+    <p class="sezione-titolo" style="margin-top:0;">Provider enterprise</p>
+    <table>
+      <thead><tr><th>Provider</th><th>Integrazione</th><th>Complessità</th></tr></thead>
+      <tbody>
+        <tr><td>Bloomberg B-PIPE</td><td>SDK proprietario (blpapi)</td><td>Alta — richiede IT</td></tr>
+        <tr><td>LSEG / Refinitiv</td><td>REST API moderna</td><td>Bassa</td></tr>
+        <tr><td>FactSet</td><td>REST API documentata</td><td>Bassa–media</td></tr>
+        <tr><td>S&P Capital IQ</td><td>REST API (Swagger)</td><td>Bassa–media</td></tr>
+        <tr><td>SIX Financial</td><td>Feed SFTP / API enterprise</td><td>Media</td></tr>
+        <tr><td>Morningstar</td><td>REST API</td><td>Bassa–media</td></tr>
+      </tbody>
+    </table>
+    <div class="nota-box">Bloomberg è un caso a parte — non è una REST API. Richiede terminale fisico attivo, B-UNIT o Bloomberg Cloud. Coinvolgimento IT obbligatorio dal giorno zero. Le credenziali sono sempre nel Key Vault — mai nel codice, mai visibili a Notung.</div>
+
+    <p class="sezione-titolo">Fonti open (gestibili direttamente da Notung)</p>
+    <ul class="sp-list" style="margin-bottom:40px;">
+      <li class="sp-item"><span class="sp-label">ECB / Eurostat</span><span class="sp-testo">Macro EU, overlay macro, regime detection. API gratuita, nessun contratto.</span></li>
+      <li class="sp-item"><span class="sp-label">ALFRED / BLS</span><span class="sp-testo">Macro USA, indicatori economici storici point-in-time.</span></li>
+      <li class="sp-item"><span class="sp-label">SEC EDGAR</span><span class="sp-testo">Fondamentali USA, filing societari.</span></li>
+      <li class="sp-item"><span class="sp-label">OpenFIGI / GLEIF</span><span class="sp-testo">Security master, entity resolution. Operative subito.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Documenti di approfondimento</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <div class="card" style="flex:1;min-width:240px;">
+        <p class="card-titolo">Integrazione Data Provider</p>
+        <p class="card-testo">Guida operativa all'integrazione con i principali provider dati.</p>
+        <a class="card-link" href="assets/Integrazione Data provider terzi.docx" download>↓ Scarica DOCX</a>
+      </div>
+      <div class="card" style="flex:1;min-width:240px;">
+        <p class="card-titolo">Ricerca Data Provider SGR/SIM</p>
+        <p class="card-testo">Analisi dei data provider per il mercato italiano.</p>
+        <a class="card-link" href="assets/Ricerca di mercato Data provider SGR e SIM.pdf" download>↓ Scarica PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ARCHITETTURA -->
+<div id="architettura" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Aspetti di architettura</h1>
+    <p class="pagina-sottotitolo">«Sviluppo, deployment e governance del codice.»</p>
+    <hr class="pagina-divider">
+
+    <p class="sezione-titolo" style="margin-top:0;">Sviluppo</p>
+    <ul class="sp-list">
+      <li class="sp-item"><span class="sp-label">Ambiente locale</span><span class="sp-testo">Ambiente isolato per progetto (Python venv + VS Code). Repository GitHub privato per ogni cliente — il codice è sempre versionato e tracciato.</span></li>
+      <li class="sp-item"><span class="sp-label">Credenziali</span><span class="sp-testo">Mai nel codice. .env in locale, Azure Key Vault in produzione.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Test e go-live</p>
+    <ul class="sp-list">
+      <li class="sp-item"><span class="sp-label">Staging</span><span class="sp-testo">Dashboard presentata al cliente su ambiente di staging prima del deployment in produzione.</span></li>
+      <li class="sp-item"><span class="sp-label">UAT formale</span><span class="sp-testo">Il cliente verifica i requisiti concordati in Fase 1, approva via email.</span></li>
+      <li class="sp-item"><span class="sp-label">Gate commerciale</span><span class="sp-testo">Accettazione scritta → fattura → promozione in produzione.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Infrastruttura Azure</p>
+    <ul class="sp-list">
+      <li class="sp-item"><span class="sp-label">Azure Function</span><span class="sp-testo">Il motore che gira ogni mattina in automatico senza intervento manuale.</span></li>
+      <li class="sp-item"><span class="sp-label">Blob Storage + Parquet</span><span class="sp-testo">Archivio immutabile dei dati raw, garantisce point-in-time per i backtest.</span></li>
+      <li class="sp-item"><span class="sp-label">Azure SQL Database</span><span class="sp-testo">Storico dei segnali calcolati con forward return reale per tracking performance.</span></li>
+      <li class="sp-item"><span class="sp-label">App Service</span><span class="sp-testo">La dashboard Dash/Streamlit accessibile via browser, sempre aggiornata.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Ambienti e processi</p>
+    <ul class="sp-list" style="margin-bottom:40px;">
+      <li class="sp-item"><span class="sp-label">3 ambienti</span><span class="sp-testo">Locale → staging → produzione. Il codice non va mai direttamente in produzione.</span></li>
+      <li class="sp-item"><span class="sp-label">CI/CD via GitHub</span><span class="sp-testo">Push su staging aggiorna lo staging, merge su main aggiorna la produzione.</span></li>
+      <li class="sp-item"><span class="sp-label">Bug fix</span><span class="sp-testo">Inclusi nel contratto, risolti su staging e verificati dal cliente prima del merge.</span></li>
+      <li class="sp-item"><span class="sp-label">Change Request</span><span class="sp-testo">Lavoro extra, quotato con CR Form, approvato per iscritto, documentato nel CHANGELOG.</span></li>
+    </ul>
+
+    <p class="sezione-titolo">Documenti di approfondimento</p>
+    <div class="card" style="max-width:400px;">
+      <p class="card-titolo">Guida Tecnica</p>
+      <p class="card-testo">Setup, ambienti, database, bug fix e change request.</p>
+      <a class="card-link" href="assets/Notung Guida Tecnica.docx" download>↓ Scarica DOCX</a>
+    </div>
+  </div>
+</div>
+
+<!-- DORA Q&A -->
+<div id="dora" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">DORA Q&A</h1>
+    <p class="pagina-sottotitolo">«Le domande che ogni compliance officer fa.»</p>
+    <hr class="pagina-divider">
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Siete una piccola realtà senza certificazioni. Come possiamo inserirvi nel registro dei fornitori ICT?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Non siamo un fornitore ICT nel senso che DORA intende. Non ospitiamo i vostri dati, non gestiamo infrastrutture critiche, non vi forniamo un servizio continuativo in cloud. Il sistema gira nel vostro Azure, con le vostre credenziali, sotto il vostro controllo. Il nostro ruolo è paragonabile a quello di un consulente che vi ha scritto del codice — non a quello di un SaaS da cui dipendete operativamente. In molti regimi DORA questo ci colloca fuori dal perimetro degli ICT third-party providers critici, o al più in una fascia di rischio basso da valutare caso per caso.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">E se Notung chiudesse domani? Come garantite la continuità operativa?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">È esattamente il punto su cui siamo strutturalmente più forti di qualsiasi alternativa SaaS. Se chiudessimo domani: il sistema continua a girare nel vostro Azure, il codice è vostro, la documentazione è vostra, i dati sono nel vostro storage. Non dipendete da noi per nessuna funzione operativa quotidiana. Questa è la nostra exit strategy — e non è una promessa contrattuale, è come funziona il sistema per costruzione.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Non avete ISO 27001 né SOC 2. Come gestiamo la due diligence?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Abbiamo qualcosa di meglio di una certificazione: un'architettura che riduce il perimetro di rischio da valutare. I vostri dati non ci passano mai — restano nel vostro Azure. Le credenziali dei vostri vendor le caricate voi nel Key Vault — noi non le vediamo mai in chiaro. Il nostro accesso è limitato, tracciato tramite Azure AD e revocabile in qualsiasi momento.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Come gestiamo i diritti di audit previsti da DORA?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Il codice è vostro — potete auditarlo quando volete, senza doverci chiedere nulla. Il sistema gira nel vostro Azure — il vostro IT ha accesso completo ai log, ai dati, all'infrastruttura. L'audit right che DORA richiede sui fornitori ICT critici serve per ispezionare quello che il fornitore fa con i vostri dati nel suo ambiente. Nel nostro modello quell'ambiente è il vostro.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Avete un piano BCP?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Il BCP per un sistema Notung coincide con il fatto che il sistema non dipende da Notung per girare. Non c'è un servizio Notung da mantenere attivo — c'è il vostro Azure, con SLA garantiti da Microsoft (99.9%+ per App Service e Azure Function).</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">DORA richiede SLA contrattuali. Cosa garantite?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">SLA di supporto coerenti con le vostre esigenze di processo. Exit policy formale con consegna di codice, documentazione e dati entro 30 giorni.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Usate librerie open source. Come gestiamo il rischio vulnerabilità?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Le librerie usate (pandas, numpy, plotly, azure-sdk) sono standard industriali usati da milioni di applicazioni enterprise. Il codice è nel vostro GitHub — il vostro IT può eseguire vulnerability scan quando vuole. Aggiornamenti gestiti ad ogni release e documentati nel CHANGELOG.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Il vostro accesso durante la manutenzione è un rischio. Come lo gestite?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Il nostro accesso durante la manutenzione è sempre autorizzato caso per caso, limitato al perimetro necessario e revocato al termine dell'intervento. Tutto è tracciato tramite Azure AD. Voi controllate chi ha accesso a cosa — non noi.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Q&A GENERALI -->
+<div id="qa" class="page">
+  <div class="pagina-interna">
+    <a class="nav-back" onclick="showPage('home')">← Home</a>
+    <h1 class="pagina-titolo">Q&A Generali</h1>
+    <p class="pagina-sottotitolo">«Le domande che ogni potenziale cliente fa.»</p>
+    <hr class="pagina-divider">
+
+    <p class="sezione-titolo" style="margin-top:0;">Commerciale e posizionamento</p>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Non capisco cosa stai vendendo. Sei un consulente o un software vendor?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Sono un capability builder. Costruisco un modello quantitativo validato, lo deplojo nel vostro Azure e ve lo consegno come asset proprietario con codice, documentazione e monitoring. Il deliverable non è un report — è un sistema che gira ogni mattina e che resta vostro.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Il mercato ha già Axyon, MDOTM, Exabel. Perché venire da te?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Quei vendor vendono output confezionati su universi predefiniti con motori che non controllate. Io costruisco il segnale con voi, su vostro universo, e ve lo consegno con tutto: codice, test statistici, documentazione. Quando il comitato chiede "come funziona?", avete una risposta. Con Axyon non ce l'avete.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Il mercato si consolida verso piattaforme integrate. Sei destinato a restare marginale?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">La consolidazione riguarda SGR sopra i 5-10 miliardi con IT strutturato. Il mio target non ha SimCorp, non ha Aladdin, e non ha budget per integrarli. Per loro uno strumento stand-alone che gira nel browser non è un compromesso — è esattamente quello che possono adottare.</div>
+    </div>
+
+    <p class="sezione-titolo">Budget e ROI</p>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Non ho una riga di budget per "ricerca del segnale".<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Non la mettete a budget come ricerca — la mettete come acquisto di una capability analitica interna. Il benchmark sono i custom indices: stesso modello — comprate un asset governato, non un abbonamento a un servizio esterno.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Come dimostri che il segnale genera valore reale?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Con numeri e processo: forward return 2.6% vs baseline 0.8%, win rate 63.4%, parametri scelti prima di guardare i risultati, separazione in-sample/out-of-sample, t-test. È quello che portate in comitato investimenti — non una promessa, una metodologia difendibile.</div>
+    </div>
+
+    <p class="sezione-titolo">Rischio execution</p>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Progetti bespoke hanno cicli lunghi e outcome incerti.<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Gate espliciti: Fase 1 (1-2 settimane) definisce l'ipotesi, Fase 2 (3-5 settimane) produce un decision memo con verdetto chiaro. Se il segnale non regge, ci fermiamo — non pagate la Fase 3.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Il backtest funziona, ma poi live no. Chi si prende la responsabilità?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Il backtest è una prova statistica, non una garanzia — e questo sta nel contratto. Garantiamo rigore metodologico e monitoring continuativo per rilevare drift. Stessa logica dei risk model provider: Axioma non garantisce alpha, garantisce un modello governato e mantenuto.</div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">Il 43% costruisce internamente. Perché non farlo?<span class="accordion-arrow">›</span></div>
+      <div class="accordion-body">Quel 43% sono organizzazioni grandi con team quant. Per una SGR da 5-10 persone significa assumere un senior quant, 12-18 mesi di onboarding, costi fissi permanenti. Notung: 10-15 settimane dal contratto al sistema live, codice vostro alla fine.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function toggleAccordion(header) {
+  header.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>
